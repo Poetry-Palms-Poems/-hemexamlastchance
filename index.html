@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>Chemistry Classroom Simulator</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d2e;--panel2:#18263a;--line:#2b3b52;--text:#edf3fb;--muted:#a9b8ca;--accent:#71d6bd;--blue:#8ab9ff;--gold:#ffd27a;--red:#ff9292}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top right,#1c3150 0,#0b1220 42%);color:var(--text);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:28px 18px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.eyebrow{color:var(--accent);font-size:.78rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase}.title{font-size:clamp(2rem,5vw,3.2rem);line-height:1.05;margin:8px 0}.sub{color:var(--muted);max-width:680px}.pill{border:1px solid var(--line);background:#152238;border-radius:999px;padding:7px 12px;color:var(--accent);font-size:.85rem;font-weight:700}
+.grid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-top:24px}.card{background:rgba(18,29,46,.94);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 14px 40px #0002}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:var(--panel2);border-radius:13px;padding:13px}.stat strong{display:block;font-size:1.65rem}.stat span{color:var(--muted);font-size:.8rem}.progress{height:10px;background:#26364c;border-radius:20px;overflow:hidden;margin:12px 0}.progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--accent),#8ab9ff);transition:width .25s}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.section{margin-top:22px}.label{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;font-weight:800}.student{font-size:1.45rem;margin:5px 0}.tag{display:inline-block;border-radius:7px;padding:4px 9px;font-size:.76rem;font-weight:800;background:#26364c;color:var(--blue)}.tag.review{color:var(--accent);background:#153b38}.tag.technical{color:var(--blue);background:#1b3152}.tag.application{color:var(--gold);background:#40331d}.tag.misconception{color:var(--red);background:#432629}
+.question{font-size:1.2rem;font-weight:650;margin:12px 0 18px}.context{color:var(--muted);font-size:.92rem}.response{width:100%;min-height:150px;resize:vertical;background:#0c1625;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:13px;font:inherit}.response:focus{outline:2px solid var(--blue);border-color:transparent}
+button{border:0;border-radius:10px;padding:11px 15px;font:inherit;font-weight:750;cursor:pointer;background:var(--accent);color:#08221d}button.secondary{background:#26364c;color:var(--text);border:1px solid var(--line)}button:disabled{opacity:.4;cursor:not-allowed}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.rubric{background:#0c1625;border:1px solid var(--line);border-radius:12px;padding:15px;margin-top:14px}.rubric h3{margin:0 0 8px}.rubric ul{padding-left:20px;margin:8px 0;color:var(--muted)}.rubric li{margin:5px 0}
+.scorepick{display:flex;gap:8px;flex-wrap:wrap}.scorepick button{background:#26364c;color:var(--text);border:1px solid var(--line)}.scorepick button.selected{background:#1c5148;border-color:var(--accent);color:#d9fff4}
+.roster{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}.person{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:.87rem}.person small{display:block;color:var(--muted)}.topiclist{display:grid;gap:7px;margin-top:10px}.topic{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:.88rem;border-bottom:1px solid #25344a;padding:7px 0}.notice{color:var(--muted);font-size:.84rem;margin-top:12px}.hidden{display:none!important}.end{text-align:center;padding:26px}.kbd{font-family:ui-monospace,monospace;color:var(--gold)}
+@media(max-width:780px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}.card{padding:16px}.roster{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div><div class="eyebrow">Exam 3 preparation · interactive learning</div><h1 class="title">Chemistry Classroom</h1><p class="sub">You're the teacher. Twenty students will ask increasingly challenging questions across electron configuration, periodicity, and ionic compounds.</p></div>
+    <div class="pill">PROGRESSIVE DIFFICULTY</div>
+  </header>
+  <div class="grid">
+    <main class="card">
+      <div class="stats">
+        <div class="stat"><strong id="score">0</strong><span>Points earned</span></div>
+        <div class="stat"><strong id="max">500</strong><span>Points possible</span></div>
+        <div class="stat"><strong id="done">0 / 20</strong><span>Students taught</span></div>
+      </div>
+      <div class="progress"><div id="bar"></div></div>
+      <div class="section row"><div><div class="label" id="unit">Unit I · Electron configuration</div><div class="student" id="student">Alex</div></div><span class="tag review" id="type">REVIEW</span></div>
+      <p class="context" id="persona">Curious · asks foundational questions</p>
+      <div class="question" id="question"></div>
+      <label class="label" for="answer">Your explanation to the class</label>
+      <textarea id="answer" class="response" placeholder="Teach the student in your own words. Explain the reasoning and include an example when useful..."></textarea>
+      <div class="actions"><button id="submit">Submit explanation</button><button class="secondary" id="hint">Show teaching checklist</button></div>
+      <div id="feedback" class="rubric hidden" aria-live="polite"></div>
+      <div id="scoring" class="rubric hidden">
+        <h3>Round 1 · Initial explanation (10 points)</h3>
+        <p class="context">Self-assess against the checklist. Your score is not automatically graded by AI.</p>
+        <div class="scorepick" id="basePick">
+          <button data-points="10">10 · Thorough</button><button data-points="7">7 · Mostly correct</button><button data-points="4">4 · Partial</button><button data-points="0">0 · Retry</button>
+        </div>
+        <div class="actions"><button id="unlock" disabled>Lock score & unlock follow-up →</button></div>
+      </div>
+      <div id="challenge" class="rubric hidden">
+        <div class="row"><h3 style="margin:0">Round 2 · Student follow-up</h3><span class="tag application">UP TO 15 BONUS POINTS</span></div>
+        <p id="challengeQuestion" class="question"></p>
+        <label class="label" for="challengeAnswer">Teach the student through the challenge</label>
+        <textarea id="challengeAnswer" class="response" placeholder="Answer the follow-up. Show the reasoning, not just the final answer..."></textarea>
+        <div class="actions"><button id="submitChallenge">Submit follow-up</button><button class="secondary" id="challengeHint">Show follow-up checklist</button></div>
+        <div id="challengeFeedback" class="rubric hidden"></div>
+        <div id="challengeScoring" class="hidden">
+          <h3>Score the follow-up</h3>
+          <p class="context">Choose the level that best matches the accuracy and depth of your explanation.</p>
+          <div class="scorepick" id="challengePick">
+            <button data-points="15">15 · Excellent</button><button data-points="10">10 · Good</button><button data-points="5">5 · Developing</button><button data-points="0">0 · Retry</button>
+          </div>
+          <div class="actions"><button id="next" disabled>Next student →</button></div>
+        </div>
+      </div>
+      <div id="finish" class="end hidden"><h2>Class dismissed!</h2><p id="finaltext"></p><div id="weakTopics" class="rubric"></div><div class="actions" style="justify-content:center"><button id="export">Export class report</button><button id="restart" class="secondary">Restart the class</button></div></div>
+    </main>
+    <aside>
+      <section class="card">
+        <div class="label">Your classroom</div><h2 style="margin:5px 0">20 students</h2><p class="context">Each student has a distinct learning style. Question types progress from review to technical reasoning, application, and misconception checks.</p>
+        <div class="roster" id="roster"></div>
+      </section>
+      <section class="card section">
+        <div class="label">Exam 3 syllabus</div><h3 style="margin:5px 0">Topic coverage</h3>
+        <div class="topiclist" id="topics"></div>
+        <p class="notice">Each student offers 10 initial points + a 15-point follow-up challenge. 20 × 25 = 500 total points. Your progress is saved in this browser.</p>
+        <div class="actions"><button class="secondary" id="resetProgress">Reset saved progress</button></div>
+      </section>
+    </aside>
+  </div>
+  <p class="notice">Version 2 saves your scores and written answers in this browser using local storage. Export your final report to keep a separate copy. If you use a different browser or device, progress will not automatically transfer.</p>
+</div>
+<script>
+const students=[
+["Alex","Curious · asks foundational questions"],["Sarah","Detail-oriented · notices distinctions"],["Marcus","Confident · tests rules with examples"],["Emily","Analytical · compares concepts"],["Daniel","Needs concepts broken into steps"],["Olivia","Advanced · asks technical questions"],["Ethan","Practical · wants real examples"],["Sophia","Skeptical · challenges explanations"],["Noah","Memorization-focused · mixes up rules"],["Isabella","Quiet · asks thoughtful follow-ups"],["Liam","Visual learner · thinks in diagrams"],["Maya","Careful · checks every charge"],["James","Fast learner · asks about exceptions"],["Ava","Connects ideas across units"],["Benjamin","Often confuses similar vocabulary"],["Zoe","Likes ranking and prediction problems"],["Lucas","Asks about edge cases"],["Amira","Explains ideas through analogies"],["Henry","Wants to know why a rule works"],["Grace","Exam-focused · checks naming conventions"]
+];
+const Q=(unit,type,q,check,bonus)=>({unit,type,q,check,bonus});
+const questions=[
+Q("Unit I · Electron configuration","Review","What is the difference between an energy level, a sublevel, and an orbital? How many electrons can one orbital hold?",["Energy levels are main allowed energy shells, identified by n.","Sublevels are s, p, d, and f subdivisions of energy levels.","An orbital is a region of high probability for an electron; it holds at most two electrons with opposite spins."],"Can you also state the maximum capacities of s, p, d, and f?"),
+Q("Unit I · Electron configuration","Technicality","I keep mixing up Aufbau, Hund's rule, and the Pauli exclusion principle. Aren't they all just rules about where electrons go?",["Aufbau: fill lower-energy orbitals before higher-energy orbitals.","Hund: within equal-energy orbitals, place one electron in each before pairing.","Pauli: an orbital holds at most two electrons, and they must have opposite spins."],"Can you give one orbital-box example that illustrates Hund's rule?"),
+Q("Unit I · Electron configuration","Application","Write the full and noble-gas electron configurations for sulfur (atomic number 16). Explain how you know when to stop.",["A neutral sulfur atom has 16 electrons.","Full: 1s² 2s² 2p⁶ 3s² 3p⁴.","Shorthand: [Ne] 3s² 3p⁴; exponents total 16."],"What is sulfur's number of valence electrons and why?"),
+Q("Unit I · Electron configuration","Misconception","A classmate says 3p can hold only two electrons because there are two arrows in one orbital. What's wrong with that?",["A p sublevel has three orbitals.","Each orbital holds two electrons, so p holds six total.","Two arrows represent one orbital, not the entire p sublevel."],"How many orbitals and electrons can d hold?"),
+Q("Unit I · Electron configuration","Review","What are valence electrons and core electrons? Find both numbers for magnesium.",["Valence electrons are in the outermost occupied principal energy level for main-group atoms.","Core electrons are the inner electrons.","Mg: 1s² 2s² 2p⁶ 3s²; 2 valence and 10 core electrons."],"How many electrons does Mg²⁺ have, and what happened to its valence electrons?"),
+Q("Unit I · Electron configuration","Technicality","Why does 4s fill before 3d in the usual Aufbau filling order, even though 4 is a larger principal energy level number?",["Orbital filling follows relative orbital energy, not simply the n number.","For neutral atoms in the early transition series, 4s is filled before 3d in the standard introductory filling sequence.","The relative energies can change as electrons are added or ions form; transition-metal ion configurations need care."],"What important caution applies when writing configurations for transition-metal cations?"),
+Q("Unit I · Electron configuration","Application","Draw or describe the Lewis dot symbol for oxygen and explain how you decided where to put the dots.",["Oxygen is in Group 16 and has six valence electrons.","Write O and place six dots around its four sides.","Place one dot on each side before pairing; no side gets more than two."],"How would the Lewis dot symbol differ for O²⁻ compared with neutral oxygen?"),
+Q("Unit I · Electron configuration","Misconception","Helium is in Group 18. Does that mean it has eight valence electrons like the other noble gases?",["No. Helium has only the first energy level, which is full with two electrons.","Its configuration is 1s².","The octet pattern applies to many other main-group atoms, but helium follows a duet."],"Why is a full first shell only two electrons?"),
+Q("Unit I · Periodicity","Review","What is a period and what is a group or family on the periodic table?",["A period is a horizontal row.","A group or family is a vertical column.","Main-group elements in the same group generally have the same number of valence electrons and similar chemical properties."],"How many periods and groups are on the modern periodic table?"),
+Q("Unit I · Periodicity","Application","Where are metals, nonmetals, and metalloids located? Give one characteristic of each.",["Metals are mostly left and center; usually conductive, malleable, and ductile.","Nonmetals are mostly upper right plus hydrogen; generally poor conductors.","Metalloids lie along the staircase and have mixed properties; many are semiconductors."],"Why is hydrogen not classified as an alkali metal even though it is in Group 1?"),
+Q("Unit I · Periodicity","Technicality","What does effective nuclear charge (Zeff) mean? Why does it generally increase from left to right across a period?",["Zeff is the net positive attraction experienced by an electron after shielding is considered.","Across a period, proton number increases.","Added electrons enter the same general principal shell, so shielding does not fully cancel the increased nuclear charge."],"How does increasing Zeff help explain atomic radius across a period?"),
+Q("Unit I · Periodicity","Application","Rank Na, Mg, and Al from largest to smallest atomic radius. Explain your reasoning.",["All three are in Period 3.","Atomic radius generally decreases left to right because Zeff increases and pulls electrons closer.","Na > Mg > Al."],"Would you expect K to be larger or smaller than Na? Explain using n-values."),
+Q("Unit I · Periodicity","Misconception","If a chlorine atom gains an electron to become Cl⁻, should it become smaller because the nucleus now attracts more electrons?",["The number of protons does not change when chlorine gains an electron.","The added electron increases electron-electron repulsion in the electron cloud.","Cl⁻ is larger than neutral Cl."],"Contrast this with why Na⁺ is smaller than neutral Na."),
+Q("Unit I · Periodicity","Technicality","What is first ionization energy, and why does it generally increase across a period but decrease down a group?",["It is the energy needed to remove the first electron from a gaseous atom.","Across a period, increasing Zeff generally holds electrons more tightly, raising ionization energy.","Down a group, outer electrons occupy higher n levels, are farther away and more shielded, so removal is generally easier."],"Which has the higher first ionization energy, Mg or Ca? Why?"),
+Q("Unit II · Ionic bonds","Review","What is an ionic bond? Explain what happens to electrons when sodium and chlorine form sodium chloride.",["Ionic bonding is electrostatic attraction between oppositely charged ions.","Sodium loses one electron to become Na⁺.","Chlorine gains one electron to become Cl⁻; their opposite charges attract."],"Why is the formula NaCl rather than Na₂Cl or NaCl₂?"),
+Q("Unit II · Ionic compounds","Application","Write the formula for aluminum oxide using Al³⁺ and O²⁻. Show how you know the compound is neutral.",["The smallest ratio that balances charges is 2 Al³⁺ for 3 O²⁻.","Formula: Al₂O₃.","Total charge: 2(+3) + 3(−2) = 0."],"Why would Al₃O₂ be incorrect?"),
+Q("Unit II · Ionic compounds","Misconception","Magnesium is 2+ and oxygen is 2−. If I criss-cross the charges, I get Mg₂O₂. Is that the final formula?",["Criss-cross gives an initial ratio, not necessarily the simplest ratio.","Mg₂O₂ reduces to MgO by dividing both subscripts by two.","The formula unit uses the lowest whole-number ratio."],"What is the formula for calcium sulfide, Ca²⁺ and S²⁻?"),
+Q("Unit II · Ionic compounds","Review","How do you name a binary ionic compound such as CaBr₂?",["Name the metal/cation first without changing its name: calcium.","Change the nonmetal ending to -ide: bromide.","Name: calcium bromide; do not use molecular prefixes such as di-."],"Why is CaBr₂ not called calcium dibromide?"),
+Q("Unit II · Ionic compounds","Technicality","Why is FeCl₃ iron(III) chloride rather than iron chloride? How do you determine the Roman numeral?",["Each chloride ion has a −1 charge; three chlorides total −3.","The iron ion must be +3 for the compound to be neutral.","Roman numeral III states the iron ion's charge, not the number of iron atoms."],"What would FeCl₂ be called, and what is iron's charge there?"),
+Q("Unit II · Ionic compounds","Application","A compound contains Ca²⁺ and N³⁻. Determine its formula and name, and prove the charge balances.",["The smallest neutral ratio is 3 Ca²⁺ and 2 N³⁻.","Formula: Ca₃N₂.","Name: calcium nitride; total charge 3(+2) + 2(−3) = 0."],"What general check should you always perform after writing an ionic formula?")
+];
+const topicNames=["Orbitals & energy levels","Aufbau / Hund / Pauli","Electron configurations","Sublevels & orbital capacity","Valence & core electrons","Filling order & exceptions","Lewis dot structures","Noble gases & duet rule","Periods & groups","Metals / nonmetals / metalloids","Effective nuclear charge","Atomic radius","Cations & anions","Ionization energy","Ionic bonding","Ionic formulas","Formula simplification","Binary compound naming","Transition metals & Roman numerals","Charge balance"];
+const KEY="chemClassroomV2";
+const $=id=>document.getElementById(id);
+let index=0,baseScore=0,challengeScore=0,baseChoice=null,challengeChoice=null,stage="initial",answers=[],records=[];
+function total(){return baseScore+challengeScore}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({index,baseScore,challengeScore,answers,records,stage,baseChoice,challengeChoice}));}catch(e){}}
+function restore(){try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d&&Array.isArray(d.records)){index=d.index||0;baseScore=d.baseScore||0;challengeScore=d.challengeScore||0;answers=d.answers||[];records=d.records||[];stage=d.stage||"initial";baseChoice=d.baseChoice??null;challengeChoice=d.challengeChoice??null;}}catch(e){}}
+function render(){
+ if(index>=questions.length){finish();return}
+ const s=students[index],q=questions[index];
+ $("unit").textContent=q.unit;$("student").textContent=s[0];$("persona").textContent=s[1];$("type").textContent=q.type.toUpperCase();$("type").className="tag "+q.type.toLowerCase();
+ $("question").textContent=q.q;$("answer").value=answers[index]?.initial||"";
+ $("feedback").classList.add("hidden");$("scoring").classList.add("hidden");$("challenge").classList.add("hidden");$("finish").classList.add("hidden");
+ $("answer").classList.remove("hidden");$("submit").classList.remove("hidden");$("hint").classList.remove("hidden");$("submit").disabled=false;
+ $("score").textContent=total();$("done").textContent=index+" / 20";$("bar").style.width=(index/20*100)+"%";
+ if(stage==="challenge"){showChallenge();}
+ updateRoster();
+}
+function checklist(){const q=questions[index];$("feedback").innerHTML="<h3>Teaching checklist</h3><p class='context'>Compare your explanation with these essential points. The checklist is a reference, not an automatic grade.</p><ul>"+q.check.map(x=>"<li>"+x+"</li>").join("")+"</ul>";$("feedback").classList.remove("hidden")}
+function showChallenge(){
+ const q=questions[index];$("challenge").classList.remove("hidden");const earnedBase=answers[index]?.basePoints ?? 0;
+ const framing=earnedBase>=10
+   ? "Extension challenge: "
+   : earnedBase>=7
+     ? "Clarification challenge: "
+     : "Let's rebuild the idea step by step: ";
+ $("challengeQuestion").textContent=framing+q.bonus;
+ $("challengeAnswer").value=answers[index]?.followup||"";
+ if(answers[index]?.baseLocked){$("scoring").classList.add("hidden");$("feedback").classList.add("hidden");$("submit").classList.add("hidden");$("hint").classList.add("hidden");$("answer").classList.add("hidden");}
+ if(answers[index]?.followupSubmitted){$("challengeFeedback").innerHTML="<h3>Follow-up checklist</h3><ul>"+q.check.map(x=>"<li>"+x+"</li>").join("")+"</ul><p class='context'>Use the original topic checklist to verify the scientific reasoning in your follow-up.</p>";$("challengeFeedback").classList.remove("hidden");$("challengeScoring").classList.remove("hidden");}
+}
+function updateRoster(){
+ $("roster").innerHTML=students.map((s,i)=>`<div class="person"><strong>${String(i+1).padStart(2,"0")} · ${s[0]}</strong><small>${i<index?"Completed":i===index?"Current student":"Upcoming"}</small></div>`).join("");
+}
+$("hint").addEventListener("click",checklist);
+$("submit").addEventListener("click",()=>{
+ const a=$("answer").value.trim();if(a.length<12){$("feedback").innerHTML="<h3>Add a little more detail.</h3><p class='context'>Try a couple of complete sentences that explain the reasoning.</p>";$("feedback").classList.remove("hidden");return}
+ answers[index]={...(answers[index]||{}),initial:a};
+ $("feedback").innerHTML="<h3>Explanation submitted</h3><p class='context'>Compare your answer with the checklist. Did you explain the concept accurately and give the reasoning?</p>";$("feedback").classList.remove("hidden");$("scoring").classList.remove("hidden");save();
+});
+$("basePick").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+ baseChoice=Number(b.dataset.points);$("basePick").querySelectorAll("button").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");$("unlock").disabled=false;
+}));
+$("unlock").addEventListener("click",()=>{
+ if(baseChoice===null)return;
+ if(!answers[index])answers[index]={};
+ if(!answers[index].baseLocked){baseScore+=baseChoice;answers[index].basePoints=baseChoice;answers[index].baseLocked=true;}
+ stage="challenge";$("score").textContent=total();$("scoring").classList.add("hidden");$("feedback").classList.add("hidden");$("submit").classList.add("hidden");$("hint").classList.add("hidden");$("answer").classList.add("hidden");showChallenge();save();
+});
+$("challengeHint").addEventListener("click",()=>{
+ const q=questions[index];$("challengeFeedback").innerHTML="<h3>Follow-up checklist</h3><ul>"+q.check.map(x=>"<li>"+x+"</li>").join("")+"</ul><p class='context'>These are the core ideas from the original question. Apply them to the new follow-up rather than copying them word for word.</p>";$("challengeFeedback").classList.remove("hidden");
+});
+$("submitChallenge").addEventListener("click",()=>{
+ const a=$("challengeAnswer").value.trim();if(a.length<12){$("challengeFeedback").innerHTML="<h3>Explain your reasoning first.</h3><p class='context'>Write at least a couple of complete sentences before submitting.</p>";$("challengeFeedback").classList.remove("hidden");return}
+ answers[index]={...(answers[index]||{}),followup:a,followupSubmitted:true};
+ $("challengeFeedback").innerHTML="<h3>Follow-up submitted</h3><p class='context'>Check your response against the original topic checklist and assess whether you applied the idea correctly to the new question.</p>";$("challengeFeedback").classList.remove("hidden");$("challengeScoring").classList.remove("hidden");save();
+});
+$("challengePick").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+ challengeChoice=Number(b.dataset.points);$("challengePick").querySelectorAll("button").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");$("next").disabled=false;
+}));
+$("next").addEventListener("click",()=>{
+ if(challengeChoice===null)return;
+ if(!answers[index])answers[index]={};
+ if(!answers[index].challengeLocked){challengeScore+=challengeChoice;answers[index].challengePoints=challengeChoice;answers[index].challengeLocked=true;}
+ records[index]={student:students[index][0],topic:topicNames[index],base:answers[index].basePoints||0,challenge:answers[index].challengePoints||0,total:(answers[index].basePoints||0)+(answers[index].challengePoints||0)};
+ index++;stage="initial";baseChoice=null;challengeChoice=null;save();render();
+});
+function finish(){
+ $("unit").textContent="Class complete";$("student").textContent="";$("persona").textContent="All 20 students have been taught."; $("type").classList.add("hidden");$("question").textContent="";$("answer").classList.add("hidden");$("submit").classList.add("hidden");$("hint").classList.add("hidden");$("scoring").classList.add("hidden");$("challenge").classList.add("hidden");$("feedback").classList.add("hidden");$("finish").classList.remove("hidden");
+ $("score").textContent=total();$("done").textContent="20 / 20";$("bar").style.width="100%";
+ const pct=Math.round(total()/500*100);
+ $("finaltext").textContent=`Final score: ${total()} / 500 (${pct}%). Initial explanations: ${baseScore}/200. Follow-up challenges: ${challengeScore}/300.`;
+ const weak=[...records].sort((a,b)=>a.total-b.total).slice(0,5);
+ $("weakTopics").innerHTML="<h3>Topics to revisit</h3><p class='context'>Your five lowest-scoring topic rounds:</p>"+weak.map(r=>`<div class="topic"><span>${r.topic} · ${r.student}</span><strong>${r.total}/25</strong></div>`).join("");
+ save();
+}
+$("export").addEventListener("click",()=>{
+ const report={title:"Chemistry Classroom Simulator — Version 2",date:new Date().toISOString(),score:total(),maximum:500,initialPoints:baseScore,followupPoints:challengeScore,rounds:records,answers};
+ const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="chemistry-classroom-report.json";a.click();URL.revokeObjectURL(url);
+});
+$("restart").addEventListener("click",()=>{index=0;baseScore=0;challengeScore=0;baseChoice=null;challengeChoice=null;stage="initial";answers=[];records=[];localStorage.removeItem(KEY);render()});
+$("resetProgress").addEventListener("click",()=>{if(confirm("Erase saved classroom progress and restart from the first student?")){$("restart").click()}});
+$("topics").innerHTML=topicNames.map((t,i)=>`<div class="topic"><span>${t}</span><span>${i<14?"UNIT I":"UNIT II"}</span></div>`).join("");
+restore();render();
+</script>
+</body></html>
